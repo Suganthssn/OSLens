@@ -1,7 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { CheckCircle2, XCircle } from 'lucide-react';
-import { BANKER_PRESETS, simulateBankersAlgorithm } from '../../engine/bankersAlgorithm';
+import { AlertTriangle, CheckCircle2, XCircle } from 'lucide-react';
+import {
+  BANKER_PRESETS,
+  simulateBankersAlgorithm,
+  validateBankerMatrices,
+} from '../../engine/bankersAlgorithm';
 import { BANKER_THEORY } from '../../data/theory/phase3Theory';
 import { useProgressStore } from '../../store/useProgressStore';
 import { usePlayback } from '../../hooks/usePlayback';
@@ -24,6 +28,7 @@ export const BankerLevel: React.FC = () => {
   const [avail, setAvail] = useState([...BANKER_PRESETS[0].available]);
   const [safeGuess, setSafeGuess] = useState<null | 'safe' | 'unsafe'>(null);
 
+  const validationErrors = useMemo(() => validateBankerMatrices(alloc, maxM), [alloc, maxM]);
   const sim = useMemo(() => simulateBankersAlgorithm(alloc, maxM, avail), [alloc, maxM, avail]);
   const pb = usePlayback({ totalSteps: sim.steps.length, baseIntervalMs: 1100 });
   const step = sim.steps[pb.stepIndex];
@@ -178,6 +183,19 @@ export const BankerLevel: React.FC = () => {
                 </label>
               ))}
             </div>
+
+            {validationErrors.length > 0 && (
+              <div
+                role="alert"
+                className="rounded-xl border border-[#EF4444]/35 bg-[#EF4444]/[0.05] px-3.5 py-2.5 flex items-start gap-2 text-xs text-[#991B1B]"
+              >
+                <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-[#EF4444]" strokeWidth={1.75} />
+                <div className="space-y-0.5">
+                  <p className="font-semibold">Max must be ≥ Allocation (clamped to 0 for Need):</p>
+                  <p>{validationErrors.join(' ')}</p>
+                </div>
+              </div>
+            )}
 
             {/* Matrix */}
             <div className="overflow-x-auto rounded-xl border border-[#E5E7EB] bg-white">

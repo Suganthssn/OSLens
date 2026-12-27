@@ -369,7 +369,10 @@ export function simulateCpuScheduling(
   const totalProcesses = metrics.length;
   let completedCount = 0;
   let time = 0;
-  const safetyLimit = 1000;
+  const maxArrival = Math.max(...metrics.map((m) => m.arrivalTime));
+  const totalBurst = metrics.reduce((s, m) => s + m.burstTime, 0);
+  // Dynamic bound so large arrival/burst workloads are never truncated silently.
+  const safetyLimit = maxArrival + totalBurst + 1;
 
   if (algorithm === 'FCFS' || algorithm === 'SJF' || algorithm === 'PRIORITY') {
     while (completedCount < totalProcesses && time < safetyLimit) {
