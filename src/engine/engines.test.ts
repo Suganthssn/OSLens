@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { simulateCpuScheduling } from './cpuScheduling';
 import { parseReferenceString, simulatePageReplacement } from './pageReplacement';
 import { simulateDiskScheduling, parseTrackQueue } from './diskScheduling';
-import { BANKER_PRESETS, simulateBankersAlgorithm } from './bankersAlgorithm';
+import { BANKER_PRESETS, simulateBankersAlgorithm, validateBankerMatrices } from './bankersAlgorithm';
+import { parseHash, routeToHash } from '../lib/router';
 import { simulateMemoryAllocation } from './memoryAllocation';
 import { RTOS_PRESETS, simulateRtos } from './rtosScheduler';
 
@@ -68,6 +69,22 @@ describe('Banker’s Algorithm Engine', () => {
     const p = BANKER_PRESETS[1];
     const res = simulateBankersAlgorithm(p.allocation, p.max, p.available);
     expect(res.isSafe).toBe(false);
+  });
+
+  it('Flags Max < Allocation cells explicitly', () => {
+    expect(validateBankerMatrices([[2, 1]], [[1, 3]])).toEqual([
+      'P0 · A: Max (1) is less than Allocation (2).',
+    ]);
+    expect(validateBankerMatrices([[1, 1]], [[2, 3]])).toEqual([]);
+  });
+});
+
+describe('Hash Router Share Links', () => {
+  it('Preserves ?q= query parameter for papers route', () => {
+    const route = parseHash('#/papers?q=may24-q13');
+    expect(route).toEqual({ page: 'papers', questionId: 'may24-q13' });
+    expect(routeToHash(route)).toBe('#/papers?q=may24-q13');
+    expect(parseHash('#/papers')).toEqual({ page: 'papers' });
   });
 });
 

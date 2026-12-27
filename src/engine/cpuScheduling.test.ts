@@ -58,6 +58,12 @@ describe('CPU Scheduling Engine (Phase 2 suite)', () => {
     expect(r.totalTime).toBe(7);
   });
 
+  it('Does not truncate valid workloads exceeding 1000 ms', () => {
+    const r = simulateCpuScheduling([mk('P1', 0, 700), mk('P2', 0, 500)], 'FCFS');
+    expect(r.totalTime).toBe(1200);
+    expect(r.finalMetrics.every((m) => m.state === 'completed')).toBe(true);
+  });
+
   it('Validation catches duplicate PIDs, zero burst, and negative arrival time', () => {
     expect(validateCpuProcesses([mk('P1', 0, 3), mk('P1', 1, 2)]).length).toBeGreaterThan(0);
     expect(validateCpuProcesses([mk('P1', 0, 0)]).length).toBeGreaterThan(0);

@@ -97,6 +97,22 @@ function fmtVec(vec: number[]): string {
   return `[${vec.join(', ')}]`;
 }
 
+export function validateBankerMatrices(allocation: number[][], max: number[][]): string[] {
+  const errors: string[] = [];
+  allocation.forEach((allocRow, i) => {
+    const maxRow = max[i] ?? [];
+    allocRow.forEach((allocVal, j) => {
+      const a = Math.max(0, Math.floor(allocVal ?? 0));
+      const m = Math.max(0, Math.floor(maxRow[j] ?? 0));
+      if (m < a) {
+        const res = String.fromCharCode(65 + j);
+        errors.push(`P${i} · ${res}: Max (${m}) is less than Allocation (${a}).`);
+      }
+    });
+  });
+  return errors;
+}
+
 export function simulateBankersAlgorithm(
   allocation: number[][],
   max: number[][],

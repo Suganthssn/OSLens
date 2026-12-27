@@ -8,7 +8,11 @@ import { QuestionSolutionModal } from '../QuestionSolutionModal';
 
 const ALL_PAPERS: OfficialQuestion[] = [...PAPER_MAY_2024, ...PAPER_NOV_DEC_2025];
 
-export const PapersView: React.FC = () => {
+interface PapersViewProps {
+  initialQuestionId?: string;
+}
+
+export const PapersView: React.FC<PapersViewProps> = ({ initialQuestionId }) => {
   const [paperFilter, setPaperFilter] = useState<'both' | PaperId>('may-2024');
   const [partFilter, setPartFilter] = useState<'All' | PaperPart>('All');
   const [coFilter, setCoFilter] = useState<'All' | OfficialQuestion['co']>('All');
@@ -67,6 +71,18 @@ export const PapersView: React.FC = () => {
   };
 
   const mockTotal = Object.values(mockMarks).reduce((sum, v) => sum + v, 0);
+  useEffect(() => {
+    if (!initialQuestionId) return;
+    const match = ALL_PAPERS.find((q) => q.id === initialQuestionId);
+    if (!match) return;
+    setPaperFilter('both');
+    setPartFilter('All');
+    setCoFilter('All');
+    setMarksFilter('All');
+    setStatusFilter('All');
+    setModalIdx(ALL_PAPERS.findIndex((q) => q.id === initialQuestionId));
+  }, [initialQuestionId]);
+
   const activeModalQ = modalIdx !== null ? filtered[modalIdx] ?? null : null;
 
   return (

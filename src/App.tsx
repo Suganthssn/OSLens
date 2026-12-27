@@ -432,7 +432,7 @@ export const App: React.FC = () => {
             />
           )}
 
-          {route.page === 'papers' && <PapersView />}
+          {route.page === 'papers' && <PapersView initialQuestionId={route.questionId} />}
 
           {route.page === 'practice' && <PracticeView />}
 
